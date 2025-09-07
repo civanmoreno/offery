@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:offery/styles/button_styles.dart';
 import 'dart:convert';
 import '../services/api_config.dart';
 
@@ -127,6 +128,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 32),
                 ElevatedButton(
+                  style: mainButtonStyle,
                   onPressed: _isLoading
                       ? null
                       : () async {
@@ -142,6 +144,13 @@ class _RegisterPageState extends State<RegisterPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Text('Registrarse'),
+                ),
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('¿Ya tienes cuenta? Inicia sesión'),
                 ),
               ],
             ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:offery/pages/login_page.dart';
+import 'package:offery/pages/home/home_page.dart';
 import 'services/api_config.dart';
 
 Future<void> main() async {
@@ -14,6 +14,10 @@ class StartApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(title: 'Offery', home: const LoginPage());
+    return MaterialApp(
+      title: 'Offery',
+      home: HomePage(),
+      theme: ThemeData(scaffoldBackgroundColor: Colors.white),
+    );
   }
 }
