@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:offery/components/logout_button.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -32,7 +33,8 @@ class DashboardPage extends StatelessWidget {
                 subtitle: const Text('Resumen de actividad'),
               ),
             ),
-            // Puedes agregar más widgets aquí
+            const SizedBox(height: 32),
+            LogoutButton(),
           ],
         ),
       ),

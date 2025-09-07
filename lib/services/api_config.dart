@@ -14,5 +14,6 @@ class ApiConfig {
     'login': 'api/login',
     'logout': 'api/logout',
     'register': 'api/register',
+    'reset-password': 'api/reset-password',
   };
 }
