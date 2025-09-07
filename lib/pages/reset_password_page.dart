@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:offery/services/api_config.dart';
 
 class ResetPasswordPage extends StatefulWidget {
   const ResetPasswordPage({super.key});
@@ -52,16 +56,37 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                       : () async {
                           if (!_formKey.currentState!.validate()) return;
                           setState(() => _isLoading = true);
-                          // Aquí iría la lógica para enviar el email de recuperación
-                          await Future.delayed(const Duration(seconds: 2));
-                          if (mounted) setState(() => _isLoading = false);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Si el email existe, se enviará un enlace de recuperación',
+
+                          final scaffoldMessenger = ScaffoldMessenger.of(context);
+
+                          try {
+                            final response = await http.post(
+                              Uri.parse(
+                                  '${ApiConfig.baseUrl}/${ApiConfig.endpoints['reset-password']}'),
+                              headers: {'Content-Type': 'application/json'},
+                              body: jsonEncode({'email': _emailController.text}),
+                            );
+
+                            scaffoldMessenger.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  response.statusCode == 200
+                                      ? 'Si el email existe, se enviará un enlace de recuperación'
+                                      : 'Error al enviar el email de recuperación',
+                                ),
                               ),
-                            ),
-                          );
+                            );
+                          } catch (e) {
+                            scaffoldMessenger.showSnackBar(
+                              const SnackBar(
+                                content: Text('Ocurrió un error inesperado'),
+                              ),
+                            );
+                          } finally {
+                            if (mounted) {
+                              setState(() => _isLoading = false);
+                            }
+                          }
                         },
                   child: _isLoading
                       ? const SizedBox(
