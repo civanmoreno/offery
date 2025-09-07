@@ -14,7 +14,6 @@ class RegisterPage extends StatefulWidget {
 class _RegisterPageState extends State<RegisterPage> {
   bool _isLoading = false;
   final Map<String, List<String>> _serverErrors = {};
-  String? _generalError;
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -186,6 +185,7 @@ class _RegisterPageState extends State<RegisterPage> {
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200 || response.statusCode == 201) {
+        if (!mounted) return;
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Registro exitoso')));
@@ -200,14 +200,15 @@ class _RegisterPageState extends State<RegisterPage> {
               setState(() {
                 _serverErrors.clear();
                 (data['errors'] as Map).forEach((key, value) {
-                  if (value is List)
+                  if (value is List) {
                     _serverErrors[key] = List<String>.from(value);
+                  }
                 });
               });
             }
 
             // General message
-            final msg = data['message'] ?? data['error'] ?? null;
+            final msg = data['message'] ?? data['error'];
             if (msg != null) {
               _showGeneralError(msg.toString(), response.statusCode);
             } else if (_serverErrors.isEmpty) {
@@ -221,6 +222,7 @@ class _RegisterPageState extends State<RegisterPage> {
         }
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error de red: $e')));
@@ -243,7 +245,6 @@ class _RegisterPageState extends State<RegisterPage> {
         _serverErrors.clear();
       });
     }
-    _generalError = null;
   }
 
   void _showGeneralError(String message, int? code) {

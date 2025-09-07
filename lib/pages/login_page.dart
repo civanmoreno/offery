@@ -196,8 +196,8 @@ class _LoginPageState extends State<LoginPage> {
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
+        if (!mounted) return;
         // Mostrar respuesta en consola y pantalla antes de redirigir
-        print('Login response: ${response.body}');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Login exitoso: ${response.body}'),
@@ -217,13 +217,12 @@ class _LoginPageState extends State<LoginPage> {
           if (accessToken is String && accessToken.isNotEmpty) {
             final prefs = await SharedPreferences.getInstance();
             await prefs.setString('access_token', accessToken);
-            print('Access token guardado en storage');
-          } else {
-            print('No se encontró access_token en la respuesta');
-          }
+          } else {}
         } catch (e) {
-          print('Error al guardar access_token: $e');
+          // Log error or handle it as needed
+          print('Error processing login response: $e');
         }
+        if (!mounted) return;
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
             pageBuilder: (context, animation, secondaryAnimation) =>
@@ -242,12 +241,13 @@ class _LoginPageState extends State<LoginPage> {
               setState(() {
                 _serverErrors.clear();
                 (data['errors'] as Map).forEach((key, value) {
-                  if (value is List)
+                  if (value is List) {
                     _serverErrors[key] = List<String>.from(value);
+                  }
                 });
               });
             }
-            final msg = data['message'] ?? data['error'] ?? null;
+            final msg = data['message'] ?? data['error'];
             if (msg != null) {
               _showGeneralError(msg.toString(), response.statusCode);
             } else if (_serverErrors.isEmpty) {
@@ -261,6 +261,7 @@ class _LoginPageState extends State<LoginPage> {
         }
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error de red: $e')));
